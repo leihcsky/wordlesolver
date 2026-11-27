@@ -21,5 +21,11 @@ Allow: /
 User-agent: *
 Disallow: /generate-favicons.html
 
+# Daily archive HTML pages use meta robots noindex, follow.
+# After GSC shows them as excluded by noindex (usually a few weeks),
+# uncomment the two lines below to save crawl budget:
+# Disallow: /daily-solutions/
+# Disallow: /daily-connections/
+
 # Crawl delay (optional - adjust based on server capacity)
 Crawl-delay: 1

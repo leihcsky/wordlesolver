@@ -98,15 +98,20 @@ function updateWordleToday(absJsonPath) {
   const prevSolMatch = html.match(/The answer is <span class=\"text-green-600 font-bold\">([A-Z]+)<\/span>/);
   const prevSol = prevSolMatch ? prevSolMatch[1] : '';
 
-  // Backup previous today page to daily file with canonical/url fixups
+  // Backup previous today page to daily archive (noindex; canonical → Today)
   if (prevNum && prevIso) {
     const dailyFile = buildDailyFileName(prevNum, prevIso);
-    const dailyUrl = dailyFile;
+    const todayCanon = 'https://wordlesolver.best/wordle-hints-today';
     let backup = html;
-    backup = backup.replace(/<link rel=\"canonical\"[^>]*>/, `<link rel=\"canonical\" href=\"https://wordlesolver.best/${dailyUrl}\">`);
-    backup = backup.replace(/<meta property=\"og:url\"[^>]*>/, `<meta property=\"og:url\" content=\"https://wordlesolver.best/${dailyUrl}\">`);
-    backup = backup.replace(/<meta name=\"twitter:url\"[^>]*>/, `<meta name=\"twitter:url\" content=\"https://wordlesolver.best/${dailyUrl}\">`);
-    backup = backup.replace(/\"@id\": \"https:\/\/wordlesolver\.best\/wordle-hints-today\"/, `"@id": "https://wordlesolver.best/${dailyUrl}"`);
+    if (/<meta\s+name=["']robots["']/i.test(backup)) {
+      backup = backup.replace(/<meta\s+name=["']robots["'][^>]*>/i, '<meta name="robots" content="noindex, follow">');
+    } else {
+      backup = backup.replace(/<\/title>/i, '</title>\n    <meta name="robots" content="noindex, follow">');
+    }
+    backup = backup.replace(/<link rel=\"canonical\"[^>]*>/, `<link rel=\"canonical\" href=\"${todayCanon}\">`);
+    backup = backup.replace(/<meta property=\"og:url\"[^>]*>/, `<meta property=\"og:url\" content=\"${todayCanon}\">`);
+    backup = backup.replace(/<meta name=\"twitter:url\"[^>]*>/, `<meta name=\"twitter:url\" content=\"${todayCanon}\">`);
+    backup = backup.replace(/\"@id\": \"https:\/\/wordlesolver\.best\/wordle-hints-today(?:\.html)?\"/, `"@id": "${todayCanon}"`);
     const dailyAbs = path.join(REPO_ROOT, dailyFile);
     fs.mkdirSync(path.dirname(dailyAbs), { recursive: true });
     fs.writeFileSync(dailyAbs, backup, 'utf8');
@@ -185,7 +190,7 @@ function updateWordleToday(absJsonPath) {
                         ${overviewP2}
                     </p>
                     <p class="text-sm text-indigo-700">
-                        New to Wordle? Read our guide in <a href="/blog/how-to-solve-wordle.html" class="underline hover:text-indigo-900 font-medium">How to Solve Wordle</a>.
+                        New to Wordle? Read our guide in <a href="/blog/how-to-solve-wordle" class="underline hover:text-indigo-900 font-medium">How to Solve Wordle</a>.
                     </p>
                 </section>`
   );

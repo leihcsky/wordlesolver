@@ -1,0 +1,14 @@
+# Cloudflare Pages / Netlify-style redirects
+# Goal: one URL shape without .html (files on disk stay *.html)
+#
+# If the site is only proxied by Cloudflare (not Cloudflare Pages),
+# _redirects is ignored — use Cloudflare Dashboard → Rules → Redirect Rules:
+#   If: URI Path ends with ".html"
+#   Then: Dynamic redirect to concat(regex_replace(http.request.uri.path, "\\.html$", ""), ...)
+#   Status: 301
+# Also ensure the origin can serve /page as page.html (.htaccess covers Apache;
+# Cloudflare Pages serves that automatically).
+
+/index.html          /               301
+/blog.html           /blog           301
+/*.html              /:splat         301

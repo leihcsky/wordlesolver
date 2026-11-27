@@ -1,0 +1,21 @@
+# Apache: serve clean URLs and 301 *.html → extensionless
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Don't rewrite real files/dirs (assets, data JSON, etc.)
+  RewriteRule ^(assets|data|js)/ - [L]
+
+  # 301 /path/page.html → /path/page
+  RewriteCond %{THE_REQUEST} \s/+(.+?)\.html[\s?] [NC]
+  RewriteRule ^ /%1 [R=301,L]
+
+  # /index.html already covered; map / → index.html via DirectoryIndex
+  DirectoryIndex index.html
+
+  # Internally serve /path/page as /path/page.html when that file exists
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+?)/?$ $1.html [L]
+</IfModule>
